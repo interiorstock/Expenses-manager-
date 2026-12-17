@@ -1,0 +1,48 @@
+{
+  "rules": {
+    "expense_saas": {
+      "users": {
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || auth != null && auth.token.email === 'interiorstock2026@gmail.com')",
+          ".write": "auth != null && !data.exists() && root.child('expense_saas/companies/'+auth.uid+'/meta/status').val() === 'active' && !root.child('expense_saas/companies/'+$uid).exists() && newData.child('companyId').val() === auth.uid"
+        }
+      },
+      "companies": {
+        ".read": "auth != null && auth.token.email === 'interiorstock2026@gmail.com'",
+        "$cid": {
+          "meta": {
+            ".read": "auth != null && (auth.uid === $cid || root.child('expense_saas/users/'+auth.uid+'/companyId').val() === $cid || auth != null && auth.token.email === 'interiorstock2026@gmail.com')",
+            ".write": "(auth != null && auth.token.email === 'interiorstock2026@gmail.com') || (auth != null && auth.uid === $cid && !data.exists() && newData.child('status').val() === 'pending' && !root.child('expense_saas/users/'+auth.uid).exists())"
+          },
+          "staff": {
+            ".read": "auth != null && auth.uid === $cid && root.child('expense_saas/companies/'+$cid+'/meta/status').val() === 'active'",
+            "$sid": {
+              ".read": "auth != null && auth.uid === $sid",
+              ".write": "auth != null && auth.uid === $cid && root.child('expense_saas/companies/'+$cid+'/meta/status').val() === 'active' && root.child('expense_saas/users/'+$sid+'/companyId').val() === $cid || auth != null && auth.uid === $cid && root.child('expense_saas/companies/'+$cid+'/meta/status').val() === 'active' && !root.child('expense_saas/users/'+$sid).exists()"
+            }
+          },
+          "expense_funds": {
+            ".read": "(auth != null && auth.uid === $cid && root.child('expense_saas/companies/'+$cid+'/meta/status').val() === 'active') || (auth != null && root.child('expense_saas/users/'+auth.uid+'/companyId').val() === $cid && root.child('expense_saas/companies/'+$cid+'/staff/'+auth.uid+'/status').val() === 'active' && root.child('expense_saas/companies/'+$cid+'/meta/status').val() === 'active' && query.orderByChild === 'staffKey' && query.equalTo === auth.uid)",
+            ".indexOn": [
+              "staffKey"
+            ],
+            "$fid": {
+              ".write": "auth != null && auth.uid === $cid && root.child('expense_saas/companies/'+$cid+'/meta/status').val() === 'active'",
+              ".validate": "$fid.matches(/^fund_[0-9a-z_]+$/)"
+            }
+          },
+          "expense_bills": {
+            ".read": "(auth != null && auth.uid === $cid && root.child('expense_saas/companies/'+$cid+'/meta/status').val() === 'active') || (auth != null && root.child('expense_saas/users/'+auth.uid+'/companyId').val() === $cid && root.child('expense_saas/companies/'+$cid+'/staff/'+auth.uid+'/status').val() === 'active' && root.child('expense_saas/companies/'+$cid+'/meta/status').val() === 'active' && query.orderByChild === 'staffKey' && query.equalTo === auth.uid)",
+            ".indexOn": [
+              "staffKey"
+            ],
+            "$bid": {
+              ".write": "(auth != null && auth.uid === $cid && root.child('expense_saas/companies/'+$cid+'/meta/status').val() === 'active') || (auth != null && root.child('expense_saas/users/'+auth.uid+'/companyId').val() === $cid && root.child('expense_saas/companies/'+$cid+'/staff/'+auth.uid+'/status').val() === 'active' && root.child('expense_saas/companies/'+$cid+'/meta/status').val() === 'active' && ((!data.exists() && newData.child('staffKey').val() === auth.uid) || (data.child('staffKey').val() === auth.uid && data.child('status').val() === 'draft' && (!newData.exists() || newData.child('staffKey').val() === auth.uid))) && (!newData.exists() || newData.child('status').val() === 'draft' || newData.child('status').val() === 'confirmed'))",
+              ".validate": "$bid.matches(/^bill_[0-9a-z_]+$/)"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Staff Cash &amp; Expense Manager Pro</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html, body { overscroll-behavior-y: contain; }
+    body { background: #f1f5f9; color: #0f172a; padding-bottom: 80px; -webkit-tap-highlight-color: transparent; }
+    .topbar { background: #0f172a; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; }
+    .topbar h1 { font-size: 16.5px; font-weight: 700; color: #38bdf8; }
+    .topbar small { font-size: 11px; color: #94a3b8; display: block; }
+    .sync-pill { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 700; background: #16a34a; color: #fff; margin-left: 6px; vertical-align: middle; }
+    .container { padding: 12px; max-width: 960px; margin: 0 auto; }
+    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid #e2e8f0; }
+    .card h2 { font-size: 15px; margin-bottom: 10px; color: #1e293b; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    input, select, textarea { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13.5px; background: #fff; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: #0284c7; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-warn { background: #d97706; color: #fff; }
+    .btn-wa { background: #25D366; color: #fff; }
+    .btn-outline { background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; font-weight: 600; padding: 7px 11px; font-size: 12px; }
+    .mini-btn { border: none; border-radius: 6px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; color: #fff; }
+    .mini-ok { background: #16a34a; }
+    .mini-no { background: #dc2626; }
+    .mini-edit { background: #0284c7; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 4px; margin-bottom: 12px; overflow-x: auto; background: #e2e8f0; padding: 4px; border-radius: 10px; }
+    .tab-btn { flex: 1; padding: 9px 8px; border-radius: 7px; border: none; background: transparent; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; white-space: nowrap; }
+    .tab-btn.active { background: #0f172a; color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+
+    /* Wallet Summary Grid */
+    .wallet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .w-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 8px; text-align: center; }
+    .w-box small { display: block; font-size: 11px; color: #64748b; font-weight: 600; margin-bottom: 3px; }
+    .w-box b { font-size: 15px; color: #0f172a; }
+    .w-box.given b { color: #0284c7; }
+    .w-box.spent b { color: #d97706; }
+    .w-box.rem b { color: #16a34a; }
+    .w-box.neg b { color: #dc2626; }
+
+    /* Item Entry Rows */
+    .item-row { border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 8px; margin-bottom: 8px; background: #f8fafc; }
+    .item-row.err { border-color: #fca5a5; background: #fef2f2; }
+    .item-row-top { display: flex; gap: 6px; align-items: center; }
+    .item-row input { margin-bottom: 0; padding: 9px 8px; font-size: 13px; }
+    .row-num { font-size: 12px; font-weight: 800; color: #64748b; width: 20px; text-align: center; flex-shrink: 0; }
+    .item-sub { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
+    .item-err-txt { font-size: 11px; color: #dc2626; margin-top: 4px; font-weight: 600; }
+
+    /* Calc Box */
+    .calc-box { background: #0f172a; color: #fff; border-radius: 10px; padding: 12px; margin: 10px 0; }
+    .calc-line { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; color: #cbd5e1; }
+    .calc-line.grand { font-size: 16px; font-weight: 800; color: #38bdf8; border-top: 1px solid #334155; padding-top: 6px; margin-top: 4px; }
+    .calc-line.after { font-size: 14px; font-weight: 700; color: #4ade80; margin-bottom: 0; }
+    .calc-line.after.low { color: #f87171; }
+
+    /* Badges & Lists */
+    .badge { padding: 3px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; text-transform: uppercase; display: inline-block; }
+    .b-draft { background: #fef3c7; color: #92400e; }
+    .b-confirmed { background: #dcfce7; color: #166534; }
+    .b-verified { background: #dbeafe; color: #1e40af; }
+    .b-fund { background: #e0f2fe; color: #0369a1; }
+    .b-pending { background: #fee2e2; color: #991b1b; }
+
+    .bill-card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px; margin-bottom: 10px; background: #fff; }
+    .bill-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .bill-items-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 6px 0; }
+    .bill-items-tbl th { background: #f1f5f9; text-align: left; padding: 5px 6px; font-size: 11px; color: #475569; }
+    .bill-items-tbl td { padding: 5px 6px; border-bottom: 1px solid #f1f5f9; }
+    .bill-items-tbl td.num, .bill-items-tbl th.num { text-align: right; }
+
+    .staff-card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px; margin-bottom: 9px; background: #fff; cursor: pointer; transition: border-color 0.15s; }
+    .staff-card:hover { border-color: #0284c7; }
+    .stock-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 4px; border-bottom: 1px solid #f1f5f9; gap: 8px; }
+    .muted { color: #64748b; font-size: 12px; }
+    .overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.9); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .overlay-box { background: #fff; border-radius: 14px; padding: 18px; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; }
+    .toast { position: fixed; bottom: 75px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; z-index: 200; max-width: 90%; text-align: center; }
+    body.is-staff .admin-only { display: none !important; }
+    body.is-admin .staff-only { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div>
+      <h1><span id="brandTitle">Staff Cash &amp; Expense</span><span id="syncBadge" class="sync-pill">⚡ Live</span></h1>
+      <small id="subTitle">Owner Advance • Auto Bill • Weekly Audit</small>
+    </div>
+    <button id="logoutBtn" class="btn-outline" style="display:none;" onclick="logoutUser()">Logout</button>
+  </div>
+  <div id="offlineBar" style="display:none; background:#dc2626; color:#fff; text-align:center; padding:8px; font-size:12px; font-weight:700;">📴 No internet connection — please connect to the internet to use the app.</div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="authScreen" class="container" style="margin-top:20px;">
+    <div class="card">
+      <h2>🔐 Login</h2>
+      <input type="email" id="loginEmail" placeholder="Email">
+      <input type="password" id="loginPass" placeholder="Password (min 6 characters)">
+      <button type="button" id="loginBtn" class="btn btn-primary" onclick="handleLogin()">Login</button>
+      <button type="button" class="btn btn-outline" style="width:100%; margin-top:8px;" onclick="resetPassword()">Forgot Password</button>
+      <hr style="margin:14px 0;">
+      <p class="muted">New company? Fill email and password above, then:</p>
+      <input type="text" id="companyNameInput" maxlength="60" placeholder="Company Name">
+      <button type="button" id="registerBtn" class="btn btn-success" onclick="registerCompany()">Register New Company</button>
+      <div id="statusMsg" class="muted" style="margin-top:8px; text-align:center;"></div>
+      <p class="muted" style="margin-top:8px;">Staff: your company creates your login.</p>
+    </div>
+  </div>
+
+  <!-- MASTER OWNER PANEL -->
+  <div id="masterScreen" class="container" style="display:none; margin-top:20px;">
+    <div class="card">
+      <h2>👑 Company Approvals</h2>
+      <div id="masterList"><p class="muted">Loading...</p></div>
+    </div>
+  </div>
+
+  <!-- LOCK / APPROVAL SCREEN -->
+  <div id="lockScreen" class="overlay" style="display:none;">
+    <div class="overlay-box">
+      <h2 id="lockTitle" style="color:#dc2626; margin-bottom:8px;">⏳ Approval Pending</h2>
+      <p id="lockDesc" class="muted" style="margin-bottom:12px;">Waiting for approval.</p>
+      <button type="button" class="btn btn-primary" onclick="checkStatusNow()">🔄 Check Status</button>
+      <button type="button" class="btn btn-outline" style="width:100%; margin-top:8px;" onclick="logoutUser()">Switch Account</button>
+    </div>
+  </div>
+
+  <!-- OWNER: GIVE MONEY / ADVANCE MODAL -->
+  <div id="giveMoneyModal" class="overlay" style="display:none;">
+    <div class="overlay-box">
+      <h2 style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+        <span>💸 Give Money to Staff</span>
+        <button type="button" class="btn-outline" onclick="closeGiveMoneyModal()">✕</button>
+      </h2>
+      <label class="muted">Select Staff</label>
+      <select id="gmStaffSelect"></select>
+      <label class="muted">Amount (₹) *</label>
+      <input type="number" id="gmAmount" inputmode="decimal" min="1" placeholder="e.g., 50000">
+      <label class="muted">Payment Mode</label>
+      <select id="gmMode">
+        <option value="Cash">Cash</option>
+        <option value="UPI / GPay / PhonePe">UPI / GPay / PhonePe</option>
+        <option value="Bank Transfer">Bank Transfer</option>
+      </select>
+      <label class="muted">Date</label>
+      <input type="date" id="gmDate">
+      <label class="muted">Note (Optional)</label>
+      <input type="text" id="gmNote" placeholder="e.g., Weekly material purchase advance">
+      <button type="button" id="gmSaveBtn" class="btn btn-success" onclick="submitGiveMoney()">✅ Add Fund to Staff</button>
+    </div>
+  </div>
+
+  <!-- BILL DETAIL / AUDIT MODAL -->
+  <div id="billDetailModal" class="overlay" style="display:none;">
+    <div class="overlay-box">
+      <h2 style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+        <span>🧾 Bill Details</span>
+        <button type="button" class="btn-outline" onclick="closeBillDetailModal()">✕ Close</button>
+      </h2>
+      <div id="billDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <div id="appScreen" class="container" style="display:none;">
+    <div class="tabs">
+      <!-- Staff Tabs -->
+      <button type="button" class="tab-btn staff-only active" id="tabBtnEntry" onclick="switchTab('staffEntryTab', this)">🧾 Create / Edit Bill</button>
+      <button type="button" class="tab-btn staff-only" id="tabBtnMyBills" onclick="switchTab('staffBillsTab', this)">📋 My Bills &amp; Fund</button>
+      <!-- Owner Tabs -->
+      <button type="button" class="tab-btn admin-only active" id="tabBtnOwnerDash" onclick="switchTab('ownerDashTab', this)">📊 Owner Dashboard</button>
+      <button type="button" class="tab-btn admin-only" id="tabBtnOwnerBills" onclick="switchTab('ownerBillsTab', this)">🧾 All Staff Bills</button>
+      <button type="button" class="tab-btn admin-only" id="tabBtnOwnerFunds" onclick="switchTab('ownerFundsTab', this)">💸 Given Money Log</button>
+      <button type="button" class="tab-btn admin-only" id="tabBtnStaffMgr" onclick="switchTab('staffManageTab', this)">👥 Staff (50 Max)</button>
+    </div>
+
+    <!-- ==================== STAFF: 1. CREATE / EDIT BILL ==================== -->
+    <div id="staffEntryTab" class="staff-only">
+      <div class="wallet-grid" id="staffWalletGrid">
+        <div class="w-box given"><small>Total Given</small><b id="stGiven">₹0</b></div>
+        <div class="w-box spent"><small>Confirmed Spent</small><b id="stSpent">₹0</b></div>
+        <div class="w-box rem" id="stRemBox"><small>Available Balance</small><b id="stRem">₹0</b></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span id="formHeading">🧾 New Purchase Bill</span>
+          <button type="button" class="btn-outline" onclick="resetExpenseForm()">+ New Blank Bill</button>
+        </h2>
+        <input type="hidden" id="editingBillId" value="">
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <label class="muted">Shop / Vendor Name (Optional)</label>
+            <input type="text" id="expShopName" placeholder="e.g., Maa Tara Hardware">
+          </div>
+          <div>
+            <label class="muted">Bill Date</label>
+            <input type="date" id="expDate">
+          </div>
+        </div>
+
+        <div class="muted" style="margin-bottom:6px; font-weight:700; color:#0f172a;">
+          Materials / Items (Every item's price is mandatory — auto calculates total)
+        </div>
+        <div id="expRowsContainer"></div>
+
+        <button type="button" class="btn-outline" style="width:100%; padding:10px; margin-bottom:8px; border-style:dashed;" onclick="addExpenseRow(true)">
+          + Add Another Material / Item
+        </button>
+
+        <div class="calc-box">
+          <div class="calc-line"><span>Total Items:</span><b id="calcItemCount">0</b></div>
+          <div class="calc-line"><span>Current Available Balance:</span><b id="calcCurBal">₹0</b></div>
+          <div class="calc-line grand"><span>This Bill Total:</span><span id="calcBillTotal">₹0</span></div>
+          <div class="calc-line after" id="calcAfterLine"><span>Balance After Confirm:</span><span id="calcAfterBal">₹0</span></div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+          <button type="button" id="btnSaveDraft" class="btn btn-warn" onclick="saveBill('draft')">💾 Save Draft (Edit Later)</button>
+          <button type="button" id="btnConfirmBill" class="btn btn-success" onclick="saveBill('confirmed')">✅ Confirm &amp; Submit</button>
+        </div>
+        <p class="muted" style="margin-top:8px; text-align:center;">
+          <b>Save Draft:</b> Saves for later editing without deducting balance. &nbsp;|&nbsp; <b>Confirm:</b> Locks bill, deducts balance &amp; enables WhatsApp share.
+        </p>
+      </div>
+    </div>
+
+    <!-- ==================== STAFF: 2. MY BILLS & FUND HISTORY ==================== -->
+    <div id="staffBillsTab" class="staff-only" style="display:none;">
+      <div class="card">
+        <h2><span>📋 My Draft &amp; Confirmed Bills</span></h2>
+        <div id="staffBillsList"><p class="muted">Loading bills...</p></div>
+      </div>
+      <div class="card">
+        <h2><span>💸 Money Received from Owner</span></h2>
+        <div id="staffFundsList"><p class="muted">No money entries yet.</p></div>
+      </div>
+    </div>
+
+    <!-- ==================== OWNER: 1. DASHBOARD ==================== -->
+    <div id="ownerDashTab" class="admin-only">
+      <div class="wallet-grid">
+        <div class="w-box given"><small>Total Given to Staff</small><b id="owTotalGiven">₹0</b></div>
+        <div class="w-box spent"><small>Total Confirmed Bills</small><b id="owTotalSpent">₹0</b></div>
+        <div class="w-box rem"><small>Total Remaining with Staff</small><b id="owTotalRem">₹0</b></div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button type="button" class="btn btn-success" style="flex:2;" onclick="openGiveMoneyModal()">💸 Give Money / Advance to Staff</button>
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="exportSummaryCSV()">📥 Export CSV</button>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>👷 Staff-wise Auto Calculated Ledger</span>
+          <span id="ownerStaffCount" class="badge b-fund">0 Staff</span>
+        </h2>
+        <p class="muted" style="margin-bottom:8px;">Tap any staff card to inspect all their itemized bills and advance history.</p>
+        <div id="ownerStaffCards"><p class="muted">No active staff yet.</p></div>
+      </div>
+    </div>
+
+    <!-- ==================== OWNER: 2. ALL STAFF BILLS (WEEKLY CHECK) ==================== -->
+    <div id="ownerBillsTab" class="admin-only" style="display:none;">
+      <div class="card">
+        <h2>
+          <span>🧾 All Staff Purchase Bills</span>
+          <button type="button" class="btn-outline" onclick="exportBillsCSV()">📥 Export Bills CSV</button>
+        </h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+          <select id="owFilterStaff" onchange="renderOwnerBills()" style="margin:0;">
+            <option value="">All Staff</option>
+          </select>
+          <select id="owFilterStatus" onchange="renderOwnerBills()" style="margin:0;">
+            <option value="">All Status (Confirmed &amp; Verified)</option>
+            <option value="confirmed">Unchecked (Confirmed)</option>
+            <option value="verified">Checked (Verified)</option>
+            <option value="draft">Drafts (Not Submitted)</option>
+          </select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+          <div>
+            <small class="muted">From Date</small>
+            <input type="date" id="owFromDate" onchange="renderOwnerBills()" style="margin:0;">
+          </div>
+          <div>
+            <small class="muted">To Date</small>
+            <input type="date" id="owToDate" onchange="renderOwnerBills()" style="margin:0;">
+          </div>
+        </div>
+        <div id="owFilteredTotalBar" style="background:#e0f2fe; color:#0369a1; padding:8px 10px; border-radius:8px; font-size:13px; font-weight:700; margin-bottom:10px;">
+          Filtered Bills Total: ₹0
+        </div>
+        <div id="ownerBillsList"><p class="muted">No bills found.</p></div>
+      </div>
+    </div>
+
+    <!-- ==================== OWNER: 3. GIVEN MONEY LOG ==================== -->
+    <div id="ownerFundsTab" class="admin-only" style="display:none;">
+      <div class="card">
+        <h2>
+          <span>💸 Money Given to Staff History</span>
+          <button type="button" class="mini-btn mini-ok" onclick="openGiveMoneyModal()">+ Give Money</button>
+        </h2>
+        <div id="ownerFundsList"><p class="muted">No fund entries yet.</p></div>
+      </div>
+    </div>
+
+    <!-- ==================== OWNER: 4. STAFF APPROVAL (10+ STAFF) ==================== -->
+    <div id="staffManageTab" class="admin-only" style="display:none;">
+      <div class="card">
+        <h2><span>👥 Staff Access Control (Max 50 Staff)</span></h2>
+        <p class="muted" style="margin-bottom:8px;">Create a login for each staff member and give them the email and password.</p>
+        <input type="text" id="newStaffName" maxlength="60" placeholder="Staff Name">
+        <input type="email" id="newStaffEmail" autocomplete="off" placeholder="Staff Email">
+        <input type="password" id="newStaffPass" autocomplete="new-password" placeholder="Staff Password (min 6)">
+        <button type="button" id="addStaffBtn" class="btn btn-success" onclick="addStaff()">+ Create Staff Login</button>
+        <div id="staffManageList"><p class="muted">Loading staff...</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Realtime Database SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase, ref, get, set, update, remove, onValue, query, orderByChild, equalTo
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import {
+      getAuth, initializeAuth, inMemoryPersistence, onAuthStateChanged, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, signOut, sendPasswordResetEmail
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { firebaseConfig, OWNER_EMAIL } from "./config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const rtdb = getDatabase(app);
+    const auth = getAuth(app);
+    // second app: lets a company create staff logins without being logged out
+    const staffAuth = initializeAuth(initializeApp(firebaseConfig, "staffMaker"), { persistence: inMemoryPersistence });
+    const ROOT = "expense_saas";
+
+    const MAX_STAFF = 50; // Supports 10+ staff easily
+    let currentUser = null;
+    let registering = false;
+
+    let companyData = {};
+    let cachedStaff = [];
+    let cachedFunds = [];
+    let cachedBills = [];
+    let unsubscribers = [];
+    let expRowSeq = 0;
+
+    // ---------- Helpers ----------
+    function isOnline() { return navigator.onLine !== false; }
+    let rtdbConnected = null;
+    function updateOnlineBadge() {
+      const b = document.getElementById("syncBadge");
+      const bar = document.getElementById("offlineBar");
+      const on = isOnline();
+      if (b) {
+        if (!on) { b.style.background = "#dc2626"; b.textContent = "📴 Offline"; }
+        else if (rtdbConnected === true) { b.style.background = "#16a34a"; b.textContent = "⚡ Live"; }
+        else { b.style.background = "#d97706"; b.textContent = "⏳ Connecting"; }
+      }
+      if (bar) bar.style.display = on ? "none" : "block";
+    }
+    window.addEventListener("online", updateOnlineBadge);
+    window.addEventListener("offline", updateOnlineBadge);
+    onValue(ref(rtdb, ".info/connected"), s => { rtdbConnected = s.val() === true; updateOnlineBadge(); });
+
+    function requireOnline() {
+      if (isOnline()) return true;
+      alert("No internet connection. Please connect to the internet and try again.");
+      return false;
+    }
+    function errMsg(e) {
+      const msg = e && e.message ? e.message : String(e);
+      if (/permission_denied/i.test(msg)) return "Permission denied by Realtime Database Rules.";
+      if (/invalid-credential|wrong-password|user-not-found/.test(msg)) return "Wrong email or password.";
+      if (/email-already-in-use/.test(msg)) return "This email is already registered.";
+      if (/weak-password/.test(msg)) return "Password must be at least 6 characters.";
+      return msg;
+    }
+    function withTimeout(promise, ms) {
+      let t;
+      const timeout = new Promise((_, rej) => { t = setTimeout(() => rej(new Error("Database timeout. Check internet.")), ms || 15000); });
+      return Promise.race([promise, timeout]).finally(() => clearTimeout(t));
+    }
+
+    function isAdmin() { return !!currentUser && currentUser.role === "admin"; }
+    function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+    function fmtMoney(n) { return "₹" + round2(n).toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+    function norm(s) { return String(s ?? "").trim().toLowerCase(); }
+    function todayISO() { return new Date().toISOString().slice(0, 10); }
+    function fmtDateDisplay(iso) {
+      if (!iso) return "-";
+      const p = String(iso).split("-");
+      return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${p[2]}/${p[1]}/${p[0]}` : "-";
+    }
+    function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+    function uid() { return Date.now() + "_" + Math.random().toString(36).slice(2, 8); }
+    function makeKey(text) {
+      const slug = text.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40);
+      let h = 5381;
+      for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+      return (slug || "user") + "_" + h.toString(36);
+    }
+    function showToast(msg, ms) {
+      const t = document.createElement("div");
+      t.className = "toast";
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), ms || 2500);
+    }
+    function mapObjToArray(obj) {
+      if (!obj || typeof obj !== "object") return [];
+      return Object.entries(obj).map(([id, val]) => ({ id, ...(val && typeof val === "object" ? val : {}) }));
+    }
+
+    // ---------- Auth: Master Owner > Company > Staff ----------
+    const val = id => document.getElementById(id).value.trim();
+    function setStatus(msg, bad) {
+      const el = document.getElementById("statusMsg");
+      el.style.color = bad ? "#dc2626" : "#0284c7";
+      el.innerText = msg;
+    }
+
+    async function handleLogin() {
+      if (!requireOnline()) return;
+      setStatus("Logging in...");
+      try { await signInWithEmailAndPassword(auth, val("loginEmail"), val("loginPass")); setStatus(""); }
+      catch (e) { setStatus(errMsg(e), true); }
+    }
+
+    async function registerCompany() {
+      if (!requireOnline()) return;
+      const companyName = val("companyNameInput");
+      if (!companyName) return setStatus("Please enter Company Name.", true);
+      registering = true;
+      setStatus("Registering...");
+      try {
+        // if an earlier registration stopped halfway, the account is already signed in
+        const user = auth.currentUser || (await createUserWithEmailAndPassword(auth, val("loginEmail"), val("loginPass"))).user;
+        await withTimeout(set(ref(rtdb, `${ROOT}/companies/${user.uid}/meta`),
+          { companyName, email: user.email, status: "pending", createdAt: Date.now() }), 15000);
+        registering = false;
+        setStatus("");
+        openSession(user);
+      } catch (e) { registering = false; setStatus(errMsg(e), true); }
+    }
+
+    async function resetPassword() {
+      if (!val("loginEmail")) return setStatus("Enter your email first.", true);
+      try { await sendPasswordResetEmail(auth, val("loginEmail")); setStatus("Password reset email sent."); }
+      catch (e) { setStatus(errMsg(e), true); }
+    }
+
+    function stopListeners() {
+      unsubscribers.forEach(u => { try { u(); } catch (e) {} });
+      unsubscribers = [];
+    }
+
+    async function logoutUser() {
+      stopListeners();
+      await signOut(auth);
+      location.reload();
+    }
+
+    function show(screen) {
+      ["authScreen", "masterScreen", "appScreen", "lockScreen"].forEach(id => {
+        document.getElementById(id).style.display = id !== screen ? "none" : (id === "lockScreen" ? "flex" : "block");
+      });
+      document.getElementById("logoutBtn").style.display = screen === "authScreen" ? "none" : "block";
+    }
+
+    function showLock(title, desc) {
+      document.getElementById("lockTitle").innerText = title;
+      document.getElementById("lockDesc").innerText = desc;
+      show("lockScreen");
+    }
+
+    async function openSession(user) {
+      stopListeners();
+      try {
+        if (user.email.toLowerCase() === OWNER_EMAIL.toLowerCase()) return openMaster();
+        const link = await withTimeout(get(ref(rtdb, `${ROOT}/users/${user.uid}`)), 15000);
+        const isStaff = link.exists();
+        const companyId = isStaff ? link.val().companyId : user.uid;
+        const metaRef = ref(rtdb, `${ROOT}/companies/${companyId}/meta`);
+        const meta = await withTimeout(get(metaRef), 15000);
+        if (!meta.exists()) { show("authScreen"); return setStatus("Enter Company Name and tap Register to finish.", true); }
+        currentUser = { companyId, role: isStaff ? "supervisor" : "admin", staffKey: isStaff ? user.uid : "" };
+        let staff = null, started = false;
+
+        const apply = () => {
+          if (!companyData.status || (isStaff && !staff)) return;
+          const ok = companyData.status === "active" && (!isStaff || staff.status === "active");
+          if (!ok) {
+            started = false;
+            unsubscribers.splice(isStaff ? 2 : 1).forEach(u => u());
+            if (companyData.status === "pending") return showLock("⏳ Approval Pending", "Waiting for Master Owner approval.");
+            return showLock("🔒 Access Blocked", "Please contact your owner.");
+          }
+          if (started) return;
+          started = true;
+          enterWorkspace();
+        };
+
+        const lost = e => showLock("Connection error", errMsg(e));
+        unsubscribers.push(onValue(metaRef, s => {
+          companyData = s.val() || {};
+          currentUser.companyName = companyData.companyName;
+          if (!isStaff) currentUser.userName = companyData.companyName;
+          apply();
+        }, lost));
+        if (isStaff) unsubscribers.push(onValue(ref(rtdb, `${ROOT}/companies/${companyId}/staff/${user.uid}`), s => {
+          staff = s.val() || { status: "removed" };
+          currentUser.userName = staff.name || user.email;
+          apply();
+        }, lost));
+      } catch (e) { showLock("Connection error", errMsg(e)); }
+    }
+
+    function enterWorkspace() {
+      document.getElementById("brandTitle").innerText = currentUser.companyName || "Staff Expense Manager";
+      document.getElementById("subTitle").innerText = `${currentUser.userName} (${isAdmin() ? "COMPANY" : "STAFF"})`;
+      document.body.classList.toggle("is-staff", !isAdmin());
+      document.body.classList.toggle("is-admin", isAdmin());
+      show("appScreen");
+      if (isAdmin()) {
+        switchTab("ownerDashTab", document.getElementById("tabBtnOwnerDash"));
+      } else {
+        document.getElementById("expDate").value = todayISO();
+        if (!document.getElementById("expRowsContainer").children.length) addExpenseRow(false);
+        switchTab("staffEntryTab", document.getElementById("tabBtnEntry"));
+      }
+      startRealtimeSync();
+    }
+
+    function startRealtimeSync() {
+      const base = `${ROOT}/companies/${currentUser.companyId}`;
+      // staff can only read their own entries
+      const scoped = name => isAdmin() ? ref(rtdb, `${base}/${name}`)
+        : query(ref(rtdb, `${base}/${name}`), orderByChild("staffKey"), equalTo(currentUser.staffKey));
+      const fail = e => showToast(errMsg(e), 4000);
+
+      if (isAdmin()) unsubscribers.push(onValue(ref(rtdb, `${base}/staff`), snap => {
+        cachedStaff = mapObjToArray(snap.val());
+        renderAllViews();
+      }, fail));
+      unsubscribers.push(onValue(scoped("expense_funds"), snap => {
+        cachedFunds = mapObjToArray(snap.val()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderAllViews();
+      }, fail));
+      unsubscribers.push(onValue(scoped("expense_bills"), snap => {
+        cachedBills = mapObjToArray(snap.val()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        renderAllViews();
+      }, fail));
+    }
+
+    // ---------- Master Owner ----------
+    function openMaster() {
+      document.getElementById("subTitle").innerText = "MASTER OWNER";
+      show("masterScreen");
+      unsubscribers.push(onValue(ref(rtdb, `${ROOT}/companies`), snap => {
+        const list = mapObjToArray(snap.val()).filter(c => c.meta);
+        document.getElementById("masterList").innerHTML = list.map(c => `
+          <div class="stock-row">
+            <div><b>${escapeHtml(c.meta.companyName)}</b><div class="muted">${escapeHtml(c.meta.email)} • ${escapeHtml(c.meta.status)}</div></div>
+            <button class="mini-btn ${c.meta.status === "active" ? "mini-no" : "mini-ok"}"
+              onclick="setCompanyStatus('${escapeHtml(c.id)}','${c.meta.status === "active" ? "locked" : "active"}')">
+              ${c.meta.status === "active" ? "Lock" : "Approve"}</button>
+          </div>`).join("") || '<p class="muted">No companies yet.</p>';
+      }, e => showLock("Connection error", errMsg(e))));
+    }
+
+    async function setCompanyStatus(id, status) {
+      if (!requireOnline()) return;
+      try { await withTimeout(update(ref(rtdb, `${ROOT}/companies/${id}/meta`), { status }), 15000); }
+      catch (e) { alert("Failed: " + errMsg(e)); }
+    }
+
+    // ---------- Company: create staff login ----------
+    async function addStaff() {
+      if (!requireOnline()) return;
+      const name = val("newStaffName"), email = val("newStaffEmail"), pass = val("newStaffPass");
+      if (!name || !email || pass.length < 6) return alert("Enter staff name, email and a password of 6+ characters.");
+      if (cachedStaff.filter(s => s.status === "active").length >= MAX_STAFF) return alert(`Maximum ${MAX_STAFF} active staff allowed.`);
+      const btn = document.getElementById("addStaffBtn");
+      btn.disabled = true;
+      try {
+        const { user } = await createUserWithEmailAndPassword(staffAuth, email, pass);
+        await withTimeout(update(ref(rtdb, ROOT), {
+          [`users/${user.uid}`]: { companyId: currentUser.companyId },
+          [`companies/${currentUser.companyId}/staff/${user.uid}`]: { name, email: user.email, status: "active", createdAt: Date.now() }
+        }), 15000);
+        await signOut(staffAuth);
+        ["newStaffName", "newStaffEmail", "newStaffPass"].forEach(id => document.getElementById(id).value = "");
+        showToast("✓ Staff login created");
+      } catch (e) { alert("Failed: " + errMsg(e)); }
+      finally { btn.disabled = false; }
+    }
+
+    // ---------- Wallet Calculation Logic ----------
+    function getStaffWallet(staffKey) {
+      const given = cachedFunds
+        .filter(f => f.staffKey === staffKey)
+        .reduce((sum, f) => sum + (Number(f.amount) || 0), 0);
+
+      // Only confirmed & verified bills deduct from balance (drafts do not deduct until confirmed)
+      const spent = cachedBills
+        .filter(b => b.staffKey === staffKey && (b.status === "confirmed" || b.status === "verified"))
+        .reduce((sum, b) => sum + (Number(b.totalAmount) || 0), 0);
+
+      const draftTotal = cachedBills
+        .filter(b => b.staffKey === staffKey && b.status === "draft")
+        .reduce((sum, b) => sum + (Number(b.totalAmount) || 0), 0);
+
+      return {
+        given: round2(given),
+        spent: round2(spent),
+        remaining: round2(given - spent),
+        draftTotal: round2(draftTotal)
+      };
+    }
+
+    function renderAllViews() {
+      if (isAdmin()) {
+        renderOwnerDashboard();
+        renderOwnerBills();
+        renderOwnerFunds();
+        renderStaffManageList();
+      } else {
+        renderStaffWalletAndCalc();
+        renderStaffBillsAndFunds();
+      }
+    }
+
+    // ---------- STAFF: BILL ENTRY, AUTO-CALC, DRAFT & CONFIRM ----------
+    function addExpenseRow(focus, data = null) {
+      const id = ++expRowSeq;
+      const div = document.createElement("div");
+      div.className = "item-row";
+      div.id = "erow_" + id;
+      div.innerHTML = `
+        <div class="item-row-top">
+          <span class="row-num" id="rnum_${id}">1</span>
+          <input type="text" id="ename_${id}" placeholder="Material / Item Name *" value="${escapeHtml(data ? data.name : "")}" style="flex:1; font-weight:600;" oninput="recalcBillLive()">
+          <button type="button" class="mini-btn mini-no" onclick="removeExpenseRow(${id})">✕</button>
+        </div>
+        <div class="item-sub">
+          <input type="text" id="eqty_${id}" placeholder="Qty/Unit (opt, e.g. 2 Pcs)" value="${escapeHtml(data ? (data.qtyText || "") : "")}" style="flex:1;">
+          <input type="number" id="eamt_${id}" inputmode="decimal" step="any" min="0" placeholder="Amount (₹) *" value="${data && data.amount ? data.amount : ""}" style="width:125px; font-weight:800; color:#0f172a; border-color:#0284c7;" oninput="recalcBillLive()">
+        </div>
+        <div class="item-err-txt" id="eerr_${id}" style="display:none;"></div>
+      `;
+      document.getElementById("expRowsContainer").appendChild(div);
+      renumberExpenseRows();
+      recalcBillLive();
+      if (focus) document.getElementById("ename_" + id).focus();
+    }
+
+    function removeExpenseRow(id) {
+      const el = document.getElementById("erow_" + id);
+      if (el) el.remove();
+      if (!document.getElementById("expRowsContainer").children.length) addExpenseRow(false);
+      renumberExpenseRows();
+      recalcBillLive();
+    }
+
+    function renumberExpenseRows() {
+      const rows = document.querySelectorAll("#expRowsContainer .item-row");
+      rows.forEach((r, idx) => {
+        const numEl = r.querySelector(".row-num");
+        if (numEl) numEl.textContent = idx + 1;
+      });
+    }
+
+    function collectExpenseRows(validateStrict) {
+      const rows = document.querySelectorAll("#expRowsContainer .item-row");
+      const items = [];
+      let hasError = false;
+      let total = 0;
+
+      rows.forEach(r => {
+        const id = r.id.replace("erow_", "");
+        const nameEl = document.getElementById("ename_" + id);
+        const qtyEl = document.getElementById("eqty_" + id);
+        const amtEl = document.getElementById("eamt_" + id);
+        const errEl = document.getElementById("eerr_" + id);
+
+        const name = nameEl.value.trim();
+        const qtyText = qtyEl.value.trim();
+        const rawAmt = amtEl.value.trim();
+        const amt = parseFloat(rawAmt);
+
+        r.classList.remove("err");
+        errEl.style.display = "none";
+        errEl.textContent = "";
+
+        if (!name && !rawAmt && !qtyText) return; // Completely empty row
+
+        if (validateStrict) {
+          if (!name) {
+            r.classList.add("err");
+            errEl.textContent = "Material/Item name is required.";
+            errEl.style.display = "block";
+            hasError = true;
+            return;
+          }
+          if (rawAmt === "" || isNaN(amt) || amt <= 0) {
+            r.classList.add("err");
+            errEl.textContent = "Price / Amount (₹) is mandatory and must be > 0.";
+            errEl.style.display = "block";
+            hasError = true;
+            return;
+          }
+        }
+
+        const cleanAmt = (!isNaN(amt) && amt > 0) ? round2(amt) : 0;
+        total = round2(total + cleanAmt);
+        items.push({ name: name || "Unnamed Item", qtyText, amount: cleanAmt });
+      });
+
+      return { items, total, hasError };
+    }
+
+    function recalcBillLive() {
+      const wallet = getStaffWallet(currentUser.staffKey);
+      const { items, total } = collectExpenseRows(false);
+      const after = round2(wallet.remaining - total);
+
+      document.getElementById("calcItemCount").textContent = items.length;
+      document.getElementById("calcCurBal").textContent = fmtMoney(wallet.remaining);
+      document.getElementById("calcBillTotal").textContent = fmtMoney(total);
+      document.getElementById("calcAfterBal").textContent = fmtMoney(after);
+
+      const afterLine = document.getElementById("calcAfterLine");
+      afterLine.classList.toggle("low", after < 0);
+    }
+
+    function renderStaffWalletAndCalc() {
+      const w = getStaffWallet(currentUser.staffKey);
+      document.getElementById("stGiven").textContent = fmtMoney(w.given);
+      document.getElementById("stSpent").textContent = fmtMoney(w.spent);
+      document.getElementById("stRem").textContent = fmtMoney(w.remaining);
+      document.getElementById("stRemBox").classList.toggle("neg", w.remaining < 0);
+      recalcBillLive();
+    }
+
+    function resetExpenseForm() {
+      document.getElementById("editingBillId").value = "";
+      document.getElementById("formHeading").textContent = "🧾 New Purchase Bill";
+      document.getElementById("expShopName").value = "";
+      document.getElementById("expDate").value = todayISO();
+      document.getElementById("expRowsContainer").innerHTML = "";
+      addExpenseRow(false);
+    }
+
+    function loadBillIntoEditor(billId) {
+      const bill = cachedBills.find(b => b.id === billId);
+      if (!bill) return;
+      if (bill.status !== "draft") return alert("Only Draft bills can be edited. Confirmed bills are locked.");
+
+      document.getElementById("editingBillId").value = bill.id;
+      document.getElementById("formHeading").textContent = "✏️ Editing Draft Bill";
+      document.getElementById("expShopName").value = bill.shopName || "";
+      document.getElementById("expDate").value = bill.billDate || todayISO();
+      document.getElementById("expRowsContainer").innerHTML = "";
+      (bill.items || []).forEach(it => addExpenseRow(false, it));
+      if (!(bill.items || []).length) addExpenseRow(false);
+
+      switchTab("staffEntryTab", document.getElementById("tabBtnEntry"));
+      showToast("Draft loaded for editing");
+    }
+
+    async function saveBill(targetStatus) {
+      if (!requireOnline()) return;
+      const { items, total, hasError } = collectExpenseRows(true);
+      if (hasError) return alert("Please fill in every item's name and mandatory price (₹).");
+      if (!items.length) return alert("Please add at least one item with price.");
+
+      const wallet = getStaffWallet(currentUser.staffKey);
+      const afterBal = round2(wallet.remaining - total);
+
+      if (targetStatus === "confirmed") {
+        let confirmMsg = `Confirm & Submit this bill?
+
+Total Items: ${items.length}
+Total Bill Amount: ${fmtMoney(total)}
+Remaining Balance After Confirm: ${fmtMoney(afterBal)}
+
+Note: Once confirmed, this bill cannot be edited and will deduct from your balance.`;
+        if (afterBal < 0) {
+          confirmMsg = `⚠️ WARNING: Bill total (${fmtMoney(total)}) exceeds your available balance (${fmtMoney(wallet.remaining)})!
+
+` + confirmMsg;
+        }
+        if (!confirm(confirmMsg)) return;
+      }
+
+      const btnDraft = document.getElementById("btnSaveDraft");
+      const btnConf = document.getElementById("btnConfirmBill");
+      btnDraft.disabled = true;
+      btnConf.disabled = true;
+
+      try {
+        const existingId = document.getElementById("editingBillId").value;
+        const billId = existingId || ("bill_" + uid());
+        const shopName = document.getElementById("expShopName").value.trim();
+        const billDate = document.getElementById("expDate").value || todayISO();
+        const now = Date.now();
+
+        const payload = {
+          staffKey: currentUser.staffKey,
+          staffName: currentUser.userName,
+          shopName,
+          billDate,
+          items,
+          totalAmount: total,
+          status: targetStatus, // "draft" or "confirmed"
+          balanceBefore: wallet.remaining,
+          balanceAfter: targetStatus === "confirmed" ? afterBal : wallet.remaining,
+          updatedAt: now,
+          ...(targetStatus === "confirmed" ? { confirmedAt: now } : {})
+        };
+
+        await withTimeout(set(ref(rtdb, `${ROOT}/companies/${currentUser.companyId}/expense_bills/${billId}`), payload), 15000);
+
+        resetExpenseForm();
+        if (targetStatus === "draft") {
+          showToast("💾 Draft saved! You can edit it anytime from My Bills.", 3000);
+          switchTab("staffBillsTab", document.getElementById("tabBtnMyBills"));
+        } else {
+          showToast("✅ Bill Confirmed & Balance Deducted!", 3000);
+          switchTab("staffBillsTab", document.getElementById("tabBtnMyBills"));
+        }
+      } catch (e) {
+        alert("Save failed: " + errMsg(e));
+      } finally {
+        btnDraft.disabled = false;
+        btnConf.disabled = false;
+      }
+    }
+
+    async function deleteDraftBill(billId) {
+      if (!requireOnline()) return;
+      if (!confirm("Delete this draft bill?")) return;
+      try {
+        await withTimeout(remove(ref(rtdb, `${ROOT}/companies/${currentUser.companyId}/expense_bills/${billId}`)), 15000);
+        showToast("🗑️ Draft deleted");
+      } catch (e) {
+        alert("Delete failed: " + errMsg(e));
+      }
+    }
+
+    // ---------- WHATSAPP SHARE ----------
+    function shareBillWhatsApp(billId) {
+      const b = cachedBills.find(x => x.id === billId);
+      if (!b) return;
+      const w = getStaffWallet(b.staffKey);
+      const lines = [];
+      lines.push(`*${currentUser.companyName || "Company"} — Purchase Expense Bill*`);
+      lines.push(`Staff: *${b.staffName}*`);
+      lines.push(`Date: ${fmtDateDisplay(b.billDate)}`);
+      if (b.shopName) lines.push(`Shop: ${b.shopName}`);
+      lines.push(`Status: ${b.status.toUpperCase()}`);
+      lines.push(`------------------------`);
+      (b.items || []).forEach((it, idx) => {
+        const qPart = it.qtyText ? ` (${it.qtyText})` : "";
+        lines.push(`${idx + 1}. ${it.name}${qPart} — *${fmtMoney(it.amount)}*`);
+      });
+      lines.push(`------------------------`);
+      lines.push(`*Total Bill Amount: ${fmtMoney(b.totalAmount)}*`);
+      lines.push(`Total Given Fund: ${fmtMoney(w.given)}`);
+      lines.push(`Total Spent (All Confirmed): ${fmtMoney(w.spent)}`);
+      lines.push(`*Remaining Balance: ${fmtMoney(w.remaining)}*`);
+
+      const url = "https://wa.me/?text=" + encodeURIComponent(lines.join("\n"));
+      const win = window.open(url, "_blank");
+      if (!win) window.location.href = url;
+    }
+
+    // ---------- STAFF: MY BILLS & FUNDS VIEW ----------
+    function renderStaffBillsAndFunds() {
+      const myBills = cachedBills.filter(b => b.staffKey === currentUser.staffKey);
+      const bBox = document.getElementById("staffBillsList");
+      if (!myBills.length) {
+        bBox.innerHTML = `<p class="muted">No bills created yet.</p>`;
+      } else {
+        bBox.innerHTML = myBills.map(b => renderBillCardHTML(b, false)).join("");
+      }
+
+      const myFunds = cachedFunds.filter(f => f.staffKey === currentUser.staffKey);
+      const fBox = document.getElementById("staffFundsList");
+      if (!myFunds.length) {
+        fBox.innerHTML = `<p class="muted">No advance money recorded yet.</p>`;
+      } else {
+        fBox.innerHTML = myFunds.map(f => `
+          <div class="stock-row">
+            <div>
+              <span class="badge b-fund">+ RECEIVED</span> <b>${fmtMoney(f.amount)}</b>
+              <div class="muted">${fmtDateDisplay(f.date)} • Mode: ${escapeHtml(f.mode || "Cash")}${f.note ? " • " + escapeHtml(f.note) : ""}</div>
+            </div>
+            <div class="muted">By ${escapeHtml(f.givenBy || "Owner")}</div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderBillCardHTML(b, isOwnerView) {
+      const statusBadge = b.status === "draft"
+        ? `<span class="badge b-draft">Draft (Editable)</span>`
+        : (b.status === "verified" ? `<span class="badge b-verified">✓ Verified by Owner</span>` : `<span class="badge b-confirmed">Confirmed</span>`);
+
+      const itemsRows = (b.items || []).map((it, i) => `
+        <tr>
+          <td>${i + 1}. ${escapeHtml(it.name)} ${it.qtyText ? `<span class="muted">(${escapeHtml(it.qtyText)})</span>` : ""}</td>
+          <td class="num"><b>${fmtMoney(it.amount)}</b></td>
+        </tr>
+      `).join("");
+
+      let actionsHtml = "";
+      if (!isOwnerView) {
+        if (b.status === "draft") {
+          actionsHtml = `
+            <div style="display:flex; gap:6px; margin-top:8px;">
+              <button type="button" class="mini-btn mini-edit" style="flex:1; padding:8px;" onclick="loadBillIntoEditor('${b.id}')">✏️ Edit / Confirm Draft</button>
+              <button type="button" class="mini-btn mini-no" style="padding:8px 12px;" onclick="deleteDraftBill('${b.id}')">🗑️</button>
+            </div>`;
+        } else {
+          actionsHtml = `
+            <div style="display:flex; gap:6px; margin-top:8px;">
+              <button type="button" class="mini-btn" style="background:#25D366; flex:1; padding:8px;" onclick="shareBillWhatsApp('${b.id}')">📤 Share on WhatsApp</button>
+            </div>`;
+        }
+      } else {
+        actionsHtml = `
+          <div style="display:flex; gap:6px; margin-top:8px;">
+            ${b.status === "confirmed" ? `<button type="button" class="mini-btn mini-ok" style="flex:1; padding:8px;" onclick="markBillVerified('${b.id}')">✅ Mark Verified / Checked</button>` : ""}
+            <button type="button" class="mini-btn" style="background:#25D366; padding:8px 12px;" onclick="shareBillWhatsApp('${b.id}')">📤 WhatsApp</button>
+          </div>`;
+      }
+
+      return `
+        <div class="bill-card">
+          <div class="bill-head">
+            <div>
+              ${isOwnerView ? `<div style="font-size:13.5px; font-weight:800; color:#0284c7;">👷 ${escapeHtml(b.staffName)}</div>` : ""}
+              <b>${b.shopName ? "🏪 " + escapeHtml(b.shopName) : "🧾 Purchase Bill"}</b>
+              <div class="muted">Date: ${fmtDateDisplay(b.billDate)} • ${(b.items || []).length} items</div>
+            </div>
+            <div style="text-align:right;">
+              ${statusBadge}
+              <div style="font-size:15px; font-weight:800; color:#0f172a; margin-top:3px;">${fmtMoney(b.totalAmount)}</div>
+            </div>
+          </div>
+          <table class="bill-items-tbl">
+            <thead><tr><th>Material / Item</th><th class="num">Amount</th></tr></thead>
+            <tbody>${itemsRows}</tbody>
+          </table>
+          ${actionsHtml}
+        </div>
+      `;
+    }
+
+    // ---------- OWNER: DASHBOARD, GIVE MONEY, AUDIT ----------
+    function renderOwnerDashboard() {
+      const activeStaff = cachedStaff.filter(s => s.status === "active");
+      let grandGiven = 0, grandSpent = 0;
+
+      const cardsHtml = activeStaff.map(st => {
+        const w = getStaffWallet(st.id);
+        grandGiven += w.given;
+        grandSpent += w.spent;
+        const staffBillsCount = cachedBills.filter(b => b.staffKey === st.id && b.status !== "draft").length;
+        const uncheckedCount = cachedBills.filter(b => b.staffKey === st.id && b.status === "confirmed").length;
+
+        return `
+          <div class="staff-card" onclick="openStaffAuditModal('${st.id}')">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <div>
+                <b style="font-size:14.5px;">👷 ${escapeHtml(st.name)}</b>
+                <div class="muted">${staffBillsCount} confirmed bills ${uncheckedCount ? `• <span style="color:#d97706; font-weight:700;">${uncheckedCount} unchecked</span>` : ""}</div>
+              </div>
+              <button type="button" class="mini-btn mini-ok" onclick="event.stopPropagation(); openGiveMoneyModal('${st.id}')">+ Give ₹</button>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; background:#f8fafc; padding:7px; border-radius:8px; text-align:center; font-size:12px;">
+              <div><span class="muted">Given</span><br><b style="color:#0284c7;">${fmtMoney(w.given)}</b></div>
+              <div><span class="muted">Spent</span><br><b style="color:#d97706;">${fmtMoney(w.spent)}</b></div>
+              <div><span class="muted">Remaining</span><br><b style="color:${w.remaining < 0 ? '#dc2626' : '#16a34a'};">${fmtMoney(w.remaining)}</b></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("owTotalGiven").textContent = fmtMoney(grandGiven);
+      document.getElementById("owTotalSpent").textContent = fmtMoney(grandSpent);
+      document.getElementById("owTotalRem").textContent = fmtMoney(grandGiven - grandSpent);
+      document.getElementById("ownerStaffCount").textContent = `${activeStaff.length} Active Staff`;
+      document.getElementById("ownerStaffCards").innerHTML = cardsHtml || `<p class="muted">No active staff approved yet. Go to Staff tab to approve.</p>`;
+
+      // Populate staff filter dropdown
+      const sel = document.getElementById("owFilterStaff");
+      const prevVal = sel.value;
+      sel.innerHTML = `<option value="">All Staff</option>` + activeStaff.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join("");
+      sel.value = prevVal;
+    }
+
+    function openGiveMoneyModal(preselectStaffKey = "") {
+      const activeStaff = cachedStaff.filter(s => s.status === "active");
+      if (!activeStaff.length) return alert("Please approve at least one staff member first.");
+
+      const sel = document.getElementById("gmStaffSelect");
+      sel.innerHTML = activeStaff.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (Bal: ${fmtMoney(getStaffWallet(s.id).remaining)})</option>`).join("");
+      if (preselectStaffKey) sel.value = preselectStaffKey;
+
+      document.getElementById("gmAmount").value = "";
+      document.getElementById("gmDate").value = todayISO();
+      document.getElementById("gmNote").value = "";
+      document.getElementById("giveMoneyModal").style.display = "flex";
+    }
+    function closeGiveMoneyModal() { document.getElementById("giveMoneyModal").style.display = "none"; }
+
+    async function submitGiveMoney() {
+      if (!requireOnline()) return;
+      const staffKey = document.getElementById("gmStaffSelect").value;
+      const staffObj = cachedStaff.find(s => s.id === staffKey);
+      const amt = parseFloat(document.getElementById("gmAmount").value);
+      const mode = document.getElementById("gmMode").value;
+      const date = document.getElementById("gmDate").value || todayISO();
+      const note = document.getElementById("gmNote").value.trim();
+
+      if (!staffObj) return alert("Select a staff member.");
+      if (isNaN(amt) || amt <= 0) return alert("Please enter a valid amount greater than 0.");
+
+      const btn = document.getElementById("gmSaveBtn");
+      btn.disabled = true;
+      btn.innerText = "Saving...";
+
+      try {
+        const fundId = "fund_" + uid();
+        await withTimeout(set(ref(rtdb, `${ROOT}/companies/${currentUser.companyId}/expense_funds/${fundId}`), {
+          staffKey,
+          staffName: staffObj.name,
+          amount: round2(amt),
+          mode,
+          date,
+          note,
+          givenBy: currentUser.userName,
+          createdAt: Date.now()
+        }), 15000);
+
+        closeGiveMoneyModal();
+        showToast(`✅ ${fmtMoney(amt)} added to ${staffObj.name}'s account!`);
+      } catch (e) {
+        alert("Failed to add money: " + errMsg(e));
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "✅ Add Fund to Staff";
+      }
+    }
+
+    function openStaffAuditModal(staffKey) {
+      const st = cachedStaff.find(s => s.id === staffKey);
+      if (!st) return;
+      const w = getStaffWallet(staffKey);
+      const bills = cachedBills.filter(b => b.staffKey === staffKey && b.status !== "draft");
+      const funds = cachedFunds.filter(f => f.staffKey === staffKey);
+
+      document.getElementById("billDetailBody").innerHTML = `
+        <h3 style="margin-bottom:6px; color:#0284c7;">👷 ${escapeHtml(st.name)}</h3>
+        <div class="wallet-grid">
+          <div class="w-box given"><small>Given</small><b>${fmtMoney(w.given)}</b></div>
+          <div class="w-box spent"><small>Spent</small><b>${fmtMoney(w.spent)}</b></div>
+          <div class="w-box rem"><small>Remaining</small><b>${fmtMoney(w.remaining)}</b></div>
+        </div>
+        <h4 style="margin:8px 0 6px;">🧾 Confirmed Bills (${bills.length})</h4>
+        ${bills.length ? bills.map(b => renderBillCardHTML(b, true)).join("") : `<p class="muted">No confirmed bills yet.</p>`}
+        <h4 style="margin:10px 0 6px;">💸 Given Money History (${funds.length})</h4>
+        ${funds.length ? funds.map(f => `
+          <div class="stock-row">
+            <div><b>${fmtMoney(f.amount)}</b> <span class="muted">(${escapeHtml(f.mode)})</span><div class="muted">${fmtDateDisplay(f.date)} ${f.note ? "• " + escapeHtml(f.note) : ""}</div></div>
+          </div>
+        `).join("") : `<p class="muted">No funds given yet.</p>`}
+      `;
+      document.getElementById("billDetailModal").style.display = "flex";
+    }
+    function closeBillDetailModal() { document.getElementById("billDetailModal").style.display = "none"; }
+
+    function renderOwnerBills() {
+      const stFilter = document.getElementById("owFilterStaff").value;
+      const statusFilter = document.getElementById("owFilterStatus").value;
+      const fromD = document.getElementById("owFromDate").value;
+      const toD = document.getElementById("owToDate").value;
+
+      const filtered = cachedBills.filter(b => {
+        if (stFilter && b.staffKey !== stFilter) return false;
+        if (statusFilter) {
+          if (b.status !== statusFilter) return false;
+        } else {
+          if (b.status === "draft") return false; // By default show submitted bills
+        }
+        if (fromD && b.billDate < fromD) return false;
+        if (toD && b.billDate > toD) return false;
+        return true;
+      });
+
+      const sum = filtered.reduce((acc, b) => acc + (Number(b.totalAmount) || 0), 0);
+      document.getElementById("owFilteredTotalBar").textContent = `Filtered Bills (${filtered.length}): ${fmtMoney(sum)}`;
+
+      const box = document.getElementById("ownerBillsList");
+      box.innerHTML = filtered.length ? filtered.map(b => renderBillCardHTML(b, true)).join("") : `<p class="muted">No matching bills found.</p>`;
+    }
+
+    async function markBillVerified(billId) {
+      if (!requireOnline()) return;
+      try {
+        await withTimeout(update(ref(rtdb, `${ROOT}/companies/${currentUser.companyId}/expense_bills/${billId}`), {
+          status: "verified",
+          verifiedAt: Date.now(),
+          verifiedBy: currentUser.userName
+        }), 15000);
+        showToast("✅ Bill marked as Verified!");
+      } catch (e) {
+        alert("Update failed: " + errMsg(e));
+      }
+    }
+
+    function renderOwnerFunds() {
+      const box = document.getElementById("ownerFundsList");
+      if (!cachedFunds.length) {
+        box.innerHTML = `<p class="muted">No money entries recorded yet.</p>`;
+        return;
+      }
+      box.innerHTML = cachedFunds.map(f => `
+        <div class="stock-row">
+          <div>
+            <b>👷 ${escapeHtml(f.staffName)}</b> — <span style="color:#16a34a; font-weight:800;">${fmtMoney(f.amount)}</span>
+            <div class="muted">${fmtDateDisplay(f.date)} • ${escapeHtml(f.mode || "Cash")}${f.note ? " • " + escapeHtml(f.note) : ""}</div>
+          </div>
+          <button type="button" class="mini-btn mini-no" onclick="deleteFundEntry('${f.id}')">🗑️</button>
+        </div>
+      `).join("");
+    }
+
+    async function deleteFundEntry(fundId) {
+      if (!requireOnline()) return;
+      if (!confirm("Delete this given money entry? Staff balance will adjust automatically.")) return;
+      try {
+        await withTimeout(remove(ref(rtdb, `${ROOT}/companies/${currentUser.companyId}/expense_funds/${fundId}`)), 15000);
+        showToast("🗑️ Entry deleted");
+      } catch (e) {
+        alert("Delete failed: " + errMsg(e));
+      }
+    }
+
+    // ---------- OWNER: STAFF APPROVAL (UP TO 50 STAFF) ----------
+    function renderStaffManageList() {
+      const box = document.getElementById("staffManageList");
+      if (!box) return;
+      const active = cachedStaff.filter(s => s.status === "active");
+      const blocked = cachedStaff.filter(s => s.status !== "active");
+
+      document.getElementById("tabBtnStaffMgr").innerText = `👥 Staff (${active.length}/${MAX_STAFF})`;
+
+      box.innerHTML = `
+        <div class="muted" style="margin:8px 0;">Active Staff: <b>${active.length} / ${MAX_STAFF}</b></div>
+        ${active.map(s => `
+          <div class="stock-row">
+            <div><b>${escapeHtml(s.name)}</b><div class="muted">${escapeHtml(s.email)}</div></div>
+            <button class="mini-btn mini-no" onclick="removeStaff('${escapeHtml(s.id)}')">Block</button>
+          </div>`).join("")}
+        ${blocked.map(s => `
+          <div class="stock-row">
+            <div><b>${escapeHtml(s.name)}</b><div class="muted">Blocked</div></div>
+            <button class="mini-btn mini-ok" onclick="approveStaff('${escapeHtml(s.id)}')">Unblock</button>
+          </div>`).join("")}
+        ${!cachedStaff.length ? '<p class="muted">No staff yet.</p>' : ''}
+      `;
+    }
+
+    async function approveStaff(id) {
+      if (!requireOnline()) return;
+      const activeCount = cachedStaff.filter(s => s.status === "active").length;
+      if (activeCount >= MAX_STAFF) return alert(`Maximum ${MAX_STAFF} active staff allowed.`);
+      try {
+        await withTimeout(update(ref(rtdb, `${ROOT}/companies/${currentUser.companyId}/staff/${id}`), { status: "active", approvedAt: Date.now() }), 15000);
+        showToast("✓ Staff Unblocked");
+      } catch (e) { alert("Approve failed: " + errMsg(e)); }
+    }
+
+    async function removeStaff(id) {
+      if (!requireOnline()) return;
+      if (!confirm("Block this staff member?")) return;
+      try {
+        await withTimeout(update(ref(rtdb, `${ROOT}/companies/${currentUser.companyId}/staff/${id}`), { status: "removed" }), 15000);
+        showToast("Staff Blocked");
+      } catch (e) { alert("Remove failed: " + errMsg(e)); }
+    }
+
+    // ---------- CSV EXPORTS ----------
+    function exportSummaryCSV() {
+      const activeStaff = cachedStaff.filter(s => s.status === "active");
+      const rows = [["Staff Name", "Total Given (INR)", "Total Confirmed Spent (INR)", "Remaining Balance (INR)"]];
+      activeStaff.forEach(s => {
+        const w = getStaffWallet(s.id);
+        rows.push([s.name, w.given, w.spent, w.remaining]);
+      });
+      triggerCSV(rows, "Staff_Expense_Summary");
+    }
+
+    function exportBillsCSV() {
+      const rows = [["Date", "Staff Name", "Shop / Vendor", "Status", "Item Name", "Qty / Unit", "Item Amount (INR)", "Bill Total (INR)"]];
+      cachedBills.filter(b => b.status !== "draft").forEach(b => {
+        (b.items || []).forEach(it => {
+          rows.push([fmtDateDisplay(b.billDate), b.staffName, b.shopName || "-", b.status.toUpperCase(), it.name, it.qtyText || "-", it.amount, b.totalAmount]);
+        });
+      });
+      triggerCSV(rows, "All_Staff_Itemized_Bills");
+    }
+
+    function triggerCSV(rows, prefix) {
+      const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${prefix}_${todayISO()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    // ---------- Tabs & Global Bindings ----------
+    function switchTab(tabId, btn) {
+      ["staffEntryTab", "staffBillsTab", "ownerDashTab", "ownerBillsTab", "ownerFundsTab", "staffManageTab"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = (id === tabId) ? "block" : "none";
+      });
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function checkStatusNow() { location.reload(); }
+
+    Object.assign(window, {
+      handleLogin, registerCompany, resetPassword, addStaff, setCompanyStatus, logoutUser, checkStatusNow, switchTab,
+      addExpenseRow, removeExpenseRow, recalcBillLive, resetExpenseForm, loadBillIntoEditor, saveBill, deleteDraftBill, shareBillWhatsApp,
+      openGiveMoneyModal, closeGiveMoneyModal, submitGiveMoney, openStaffAuditModal, closeBillDetailModal,
+      renderOwnerBills, markBillVerified, deleteFundEntry, approveStaff, removeStaff, exportSummaryCSV, exportBillsCSV
+    });
+
+    onAuthStateChanged(auth, user => {
+      if (!user) return show("authScreen");
+      if (!registering) openSession(user);
+    });
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(err => console.warn("SW failed:", err));
+      });
+    }
+  </script>
+</body>
+</html>
